@@ -2,32 +2,47 @@
 
 A web-based Inventory and Sales Management System built using HTML, CSS, and JavaScript. The application integrates with REST APIs to manage stock inventory, create sales transactions, track sales history, and display inventory data in real-time.
 
+---
+
+## Key Highlights
+
+- Inventory Management System
+- Sales Management Dashboard
+- REST API Integration
+- Dynamic Data Rendering
+- Form Validation and Error Handling
+- Real-Time Stock Monitoring
+
+---
+
+## Repository
+
+GitHub Repository:
+
+```text
+https://github.com/Teja2037/inventory-sales-web-app
+```
+
+---
 
 ## Features
 
 ### Inventory Management
 
 - Add new stock items
-- Submit stock data to server
 - View available inventory
-- Refresh stock information
-- Display product details including:
-  - SKU
-  - Product Name
-  - Quantity
-  - Price
-  - Created Date
-  - Updated Date
+- Monitor stock quantities
+- Refresh inventory data
+- Display product information including SKU, product name, quantity, and price
 
 ### Sales Management
 
 - Create sales transactions
 - Add multiple items to a sale
-- Remove pending sale items
 - View sales history
 - View sale item details
-- Customer information support
-- Sales notes support
+- Manage customer information
+- Add sales notes
 
 ### API Integration
 
@@ -38,12 +53,13 @@ A web-based Inventory and Sales Management System built using HTML, CSS, and Jav
 
 ### Error Handling
 
-- Validation errors
-- Network errors
-- Method not allowed errors
-- Stock conflict handling
+- Validation error handling
+- Stock conflict detection
+- Network error handling
 - Server error handling
-- Detailed API error display
+- User-friendly error messages
+
+---
 
 ## Technologies Used
 
@@ -53,10 +69,11 @@ A web-based Inventory and Sales Management System built using HTML, CSS, and Jav
 - Fetch API
 - REST APIs
 
+---
 
 ## Project Structure
 
-```
+```text
 inventory-sales-web-app/
 │
 ├── stocks.html
@@ -72,101 +89,51 @@ inventory-sales-web-app/
     └── sale-item-details.png
 ```
 
+---
 
-## Getting Started
+## How to Run
 
-### Clone Repository
+1. Clone the repository
 
 ```bash
 git clone https://github.com/Teja2037/inventory-sales-web-app.git
 ```
 
+2. Open `stocks.html` or `sales.html` in your browser.
 
-### Navigate to Project
+3. Ensure the backend API is running.
 
-```bash
-cd inventory-sales-web-app
-```
+4. Start managing inventory and sales.
 
-### Run Project
-
-Open the HTML files directly in your browser:
-
-```text
-stocks.html
-```
-
-or
-
-```text
-sales.html
-```
-
-## API Endpoints Used
-
-### Stock API
-
-```http
-GET /stock
-POST /stock
-```
-
-### Sales API
-
-```http
-GET /sales
-POST /sales
-```
-
+---
 
 ## Screenshots
 
 ### Stock Management
 
-Manage inventory, add stock items, and monitor stock records.
-
 ![Stock Management](images/stock-management.png)
-
 
 ### Current Stock
 
-View available inventory and stock quantities.
-
 ![Current Stock](images/current-stock.png)
-
 
 ### Sales Management
 
-Create and manage sales transactions.
-
 ![Sales Management](images/sales-management.png)
-
 
 ### Sales Current Stock
 
-Check available stock while creating sales orders.
-
 ![Sales Current Stock](images/sales-current-stock.png)
-
 
 ### Sales History
 
-Track completed sales transactions and sales records.
-
 ![Sales History](images/sales-history.png)
-
 
 ### Sale Item Details
 
-View detailed information about items included in a sale.
-
 ![Sale Item Details](images/sale-item-details.png)
 
-
-Add Stock Form
-
-Add new products to the inventory system.
-
+---
 
 ## Learning Outcomes
 
@@ -174,24 +141,26 @@ This project demonstrates:
 
 - REST API Integration
 - JavaScript DOM Manipulation
+- Dynamic Table Rendering
 - Form Validation
 - Error Handling
-- Dynamic Table Rendering
 - Inventory Management Concepts
 - Sales Transaction Processing
 
+---
 
 ## Future Improvements
 
 - Search and Filter Products
 - Update Existing Stock
 - Delete Stock Items
-- Authentication System
+- Authentication and Authorization
 - Dashboard Analytics
 - Export Reports (PDF/Excel)
-- Responsive Mobile Design
+- Mobile Responsive Design
 - Dark Mode Support
 
+---
 
 ## Author
 
@@ -199,4 +168,6 @@ This project demonstrates:
 
 B.Tech in Computer Science and Engineering
 
-Software Engineering Fresher seeking opportunities in the IT industry to apply and strengthen skills in web development, software engineering, and problem-solving.
+Aspiring Software Engineer actively seeking opportunities in the IT industry to apply and enhance skills in software development, web technologies, and problem-solving while contributing to innovative projects.
+
+GitHub: https://github.com/Teja2037
