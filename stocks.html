@@ -1,0 +1,337 @@
+<html>
+  <head>
+    <title>Stock Management</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Times New Roman", Times, serif;
+        background-color: lightblue;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .container {
+        width: 95%;
+        margin: auto;
+      }
+      .form-section {
+        background-color: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+      }
+      .form-row {
+        display: flex;
+        gap: 10px;
+      }
+      input {
+        padding: 10px;
+        flex: 1;
+      }
+      button {
+        padding: 10px 15px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: brown;
+      }
+      .add-btn {
+        background-color: green;
+        color: white;
+      }
+      .submit-btn {
+        background-color: palevioletred;
+        color: white;
+      }
+      .remove-btn {
+        background-color: red;
+        color: white;
+      }
+      .refresh-btn {
+        background-color: orange;
+        color: white;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid black;
+        padding: 15px;
+        text-align: center;
+      }
+      th {
+        background-color: lightslategray;
+      }
+      tbody tr:nth-child(even) {
+        background-color: white;
+      }
+      .message {
+        margin-top: 10px;
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .success {
+        background-color: white;
+        color: green;
+      }
+      .error {
+        background-color: blanchedalmond;
+        color: brown;
+      }
+      .loading {
+        color: blue;
+        font-weight: bold;
+      }
+      .section-title {
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+      .error-details {
+        margin-top: 10px;
+        background-color: beige;
+        padding: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Stock Management</h1>
+      <div class="form-section">
+        <h1>Add Stock Item</h1>
+        <div class="form-row">
+          <input type="text" id="sku" placeholder="Enter sku" />
+          <input type="text" id="name" placeholder="Enter Product Name" />
+          <input type="number" id="quantity" placeholder="Enter quantity" />
+          <input type="number" id="price" placeholder="Enter Price" />
+          <button class="add-btn" onclick="addItem()">Add Item</button>
+        </div>
+        <div id="message"></div>
+      </div>
+      <h2 class="section-title">Items Ready To Submit</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="pendingItemsBody"></tbody>
+      </table>
+      <br />
+      <button class="submit-btn" id="submitBtn" onclick="submitStock()">
+        Submit Stock To Server
+      </button>
+      <button class="refresh-btn" onclick="loadStock()">Refresh Stock</button>
+      <h2 class="section-title">Current Server Stock</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Created At</th>
+            <th>Updated At</th>
+          </tr>
+        </thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+      <div id="errorDetails"></div>
+    </div>
+    <script>
+      let pendingItems = [];
+      let stockList = [];
+      function showMessage(text, type) {
+        let message = document.getElementById("message");
+        message.className = "message " + type;
+        message.innerHTML = text;
+      }
+      function clearMessage() {
+        document.getElementById("message").innerHTML = "";
+      }
+      function addItem() {
+        let sku = document.getElementById("sku").value;
+        let name = document.getElementById("name").value;
+        let quantity = Number(document.getElementById("quantity").value);
+        let price = Number(document.getElementById("price").value);
+        if (sku === "" || name === "" || quantity <= 0) {
+          showMessage("Please enter the all required details", "error");
+          return;
+        }
+        if (document.getElementById("price").value === "") {
+          showMessage("Please enter price", "error");
+          return;
+        }
+        if (price < 0) {
+          showMessage("Price cannot be negative", "error");
+          return;
+        }
+        let item = {
+          sku: sku,
+          name: name,
+          quantity: quantity,
+          price: price,
+        };
+        pendingItems.push(item);
+        renderPendingItems();
+        document.getElementById("sku").value = "";
+        document.getElementById("name").value = "";
+        document.getElementById("quantity").value = "";
+        document.getElementById("price").value = "";
+        showMessage("Item added successfully", "success");
+      }
+      function renderPendingItems() {
+        let body = document.getElementById("pendingItemsBody");
+        body.innerHTML = "";
+        pendingItems.forEach(function (item, index) {
+          body.innerHTML += `
+            <tr>
+                <td>${item.sku}</td>
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td>${item.price}</td>
+                <td><button class="remove-btn" onclick="removeItem(${index})">Remove</button></td>
+            </tr>
+            `;
+        });
+      }
+      function removeItem(index) {
+        pendingItems.splice(index, 1);
+        renderPendingItems();
+        showMessage("Item Removed", "success");
+      }
+      function submitStock() {
+        if (pendingItems.length === 0) {
+          showMessage("Please add atleast one item", "error");
+          return;
+        }
+        let submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "submitting...";
+        clearErrorDetails();
+        fetch("https://expense-category-generatory.konic.workers.dev/stock", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            items: pendingItems,
+          }),
+        })
+          .then(function (response) {
+            let status = response.status;
+            response.json().then(function (data) {
+              handleResponseData(status, data);
+            });
+          })
+          .catch(function (error) {
+            showMessage("Network Error:" + error.message, "error");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = "Submit Stock To Server";
+          });
+      }
+      function handleResponseData(status, data) {
+        let submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = "Submit Stock To Server";
+        if (status >= 200 && status < 300) {
+          clearErrorDetails();
+          pendingItems = [];
+          renderPendingItems();
+          stockList = data.stock || [];
+          renderStock();
+          showMessage(data.message || " stock updated", "success");
+          return;
+        }
+        if (status == 400) {
+          showMessage("validation Error", "error");
+        } else if (status == 405) {
+          showMessage("Wrong HTTP Method", "error");
+        } else if (status == 409) {
+          showMessage("Stock Conflict", "error");
+        } else if (status == 500) {
+          showMessage("Server Error", "error");
+        } else {
+          showMessage("Unknown Error", "error");
+        }
+        renderErrorDetails(data);
+      }
+      function loadStock() {
+        clearErrorDetails();
+        fetch("https://expense-category-generatory.konic.workers.dev/stock")
+          .then(function (response) {
+            let status = response.status;
+            response.json().then(function (data) {
+              if (status >= 200 && status < 300) {
+                stockList = data.stock || [];
+                renderStock();
+              } else {
+                renderErrorDetails(data);
+              }
+            });
+          })
+          .catch(function (error) {
+            showMessage("Network Error:" + error.message + "error");
+          });
+      }
+      function renderStock() {
+        let stockBody = document.getElementById("stockBody");
+        stockBody.innerHTML = "";
+        stockList.forEach(function (item) {
+          stockBody.innerHTML += `
+            <tr>
+                <td>${item.sku}</td>
+                <td>${item.name}</td>
+                <td>${item.quantity}</td>
+                <td>${item.price}</td>
+                <td>${item.createdAt || "-"}</td>
+                <td>${item.updatedAt || "-"}</td>
+            </tr>
+            `;
+        });
+      }
+      function renderErrorDetails(data) {
+        let container = document.getElementById("errorDetails");
+        container.innerHTML = "";
+        if (!data || !data.error) {
+          return;
+        }
+        let html = `<div class="error-details">
+            <h3>API Server</h3>
+            <p><strong>Code:</strong>${data.error.code}</p>
+            <p><strong>Message:</strong>${data.error.message}</p>
+            `;
+        if (data.error.details && data.error.details.length > 0) {
+          html += `
+            <h4>Error Details</h4>
+            <ul>
+            `;
+          data.error.details.forEach(function (detail) {
+            html += `<li>
+                    <strong>${detail.path}</strong>:${detail.message}</li>
+                    `;
+          });
+          html += `</ul>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+      function clearErrorDetails() {
+        document.getElementById("errorDetails").innerHTML = "";
+      }
+      loadStock();
+    </script>
+  </body>
+</html>

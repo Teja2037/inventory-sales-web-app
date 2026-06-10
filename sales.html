@@ -1,0 +1,441 @@
+<html>
+  <head>
+    <title>Sales Management System</title>
+    <style>
+      body {
+        background-color: lightblue;
+        font-family: "Times New Roman", Times, serif;
+        padding: 20px;
+      }
+      h1 {
+        text-align: center;
+      }
+      .container {
+        width: 95%;
+        margin: auto;
+      }
+      .section {
+        background-color: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+      }
+      input {
+        padding: 20px;
+        margin: 5px;
+      }
+      button {
+        padding: 10px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: beige;
+      }
+      .add-btn {
+        background-color: green;
+        color: white;
+      }
+      .remove-btn {
+        background-color: red;
+        color: white;
+      }
+      .sale-btn {
+        background-color: aqua;
+        color: white;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th,
+      td {
+        border: 1px solid black;
+        padding: 10px;
+        text-align: center;
+      }
+      th {
+        background-color: lightgreen;
+      }
+      .error-box {
+        background-color: bisque;
+        padding: 20px;
+        margin-top: 10px;
+      }
+      .success-box {
+        background-color: lightgreen;
+        padding: 20px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Sales Management System</h1>
+      <div class="section">
+        <h2>Create Sale</h2>
+        <input type="text" id="customerName" placeholder="Customer Name" />
+        <input type="text" id="notes" placeholder="Notes" />
+        <input type="text" id="sku" placeholder="SKU" />
+        <input type="number" id="quantity" placeholder="Quantity" />
+        <input type="number" id="unitPrice" placeholder="Unit Price Override" />
+        <button class="add-btn" onclick="addSalesItem()">Add Item</button>
+        <div id="messageBox"></div>
+        <div id="errorDetails"></div>
+      </div>
+      <div class="section">
+        <h2>Pending Sale Items</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="pendingSalesBody"></tbody>
+        </table>
+        <br />
+        <button class="sale-btn" id="createSalesBtn" onclick="createSale()">
+          Create Sale
+        </button>
+      </div>
+      <div class="section">
+        <h2>Current Stock</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Quantity</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="stockBody"></tbody>
+        </table>
+      </div>
+      <div class="section">
+        <h2>Sales History</h2>
+        <label>Limit:</label>
+        <input type="number" id="limit" value="20" />
+        <button onclick="loadSales()">Load Sales</button>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer</th>
+              <th>Notes</th>
+              <th>Total Quantity</th>
+              <th>Total Amount</th>
+              <th>Created At</th>
+              <th>View</th>
+            </tr>
+          </thead>
+          <tbody id="salesBody"></tbody>
+        </table>
+      </div>
+      <div class="section">
+        <h2>Sale Item Details</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Name</th>
+              <th>Quantity</th>
+              <th>Unit Price</th>
+              <th>Line Total</th>
+            </tr>
+          </thead>
+          <tbody id="saleItemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      let saleItems = [];
+      let stockList = [];
+      let salesList = [];
+      function showMessage(text, type) {
+        let box = document.getElementById("messageBox");
+        if (type == "success") {
+          box.innerHTML = `<div class="success-box">${text}</div>`;
+        } else {
+          box.innerHTML = `<div class="error-box">${text}</div>`;
+        }
+      }
+      function addSalesItem() {
+        let sku = document.getElementById("sku").value;
+        let quantity = Number(document.getElementById("quantity").value);
+        let unitPrice = document.getElementById("unitPrice").value;
+        if (unitPrice !== "" && Number(unitPrice) < 0) {
+          showMessage("Unit Price cannot be negative", "error");
+          return;
+        }
+        if (sku == "" || quantity <= 0) {
+          showMessage("Enter SKU and Quantity", "error");
+          return;
+        }
+        let item = {
+          sku: sku,
+          quantity: quantity,
+        };
+        if (unitPrice !== "") {
+          item.unitPrice = Number(unitPrice);
+        }
+        saleItems.push(item);
+        renderPendingItems();
+        document.getElementById("sku").value = "";
+        document.getElementById("quantity").value = "";
+        document.getElementById("unitPrice").value = "";
+        showMessage("Item Added Successfully", "success");
+      }
+      function renderPendingItems() {
+        let body = document.getElementById("pendingSalesBody");
+        body.innerHTML = "";
+        saleItems.forEach(function (item, index) {
+          body.innerHTML += `
+          <tr>
+            <td>${item.sku}</td>
+            <td>${item.quantity}</td>
+            <td>${item.unitPrice ?? "-"}</td>
+            <td><button class="remove-btn" onclick="removeItem(${index})">Remove</button></td>
+          </tr>
+          `;
+        });
+      }
+      function removeItem(index) {
+        saleItems.splice(index, 1);
+        renderPendingItems();
+      }
+      function createSale() {
+        if (saleItems.length == 0) {
+          showMessage("Please enter atleast one item", "error");
+          return;
+        }
+        let customerName = document.getElementById("customerName").value;
+        let notes = document.getElementById("notes").value;
+        let btn = document.getElementById("createSalesBtn");
+        btn.disabled = true;
+        btn.innerHTML = "Submitting...";
+        clearErrorDetails();
+        fetch("https://expense-category-generatory.konic.workers.dev/sales", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customerName: customerName,
+            notes: notes,
+            items: saleItems,
+          }),
+        })
+          .then(function (response) {
+            let status = response.status;
+            response.json().then(function (data) {
+              btn.disabled = false;
+              btn.innerHTML = "Create Sale";
+              handleResponseData(status, data);
+            });
+          })
+          .catch(function (error) {
+            btn.disabled = false;
+            btn.innerHTML = "Create Sale";
+            showMessage("Network Error:" + error.message, "error");
+          });
+      }
+      function handleResponseData(status, data) {
+        if (status >= 200 && status < 300) {
+          clearErrorDetails();
+          saleItems = [];
+          renderPendingItems();
+          showMessage(data.message, "success");
+          document.getElementById("customerName").value = "";
+          document.getElementById("notes").value = "";
+          loadStock();
+          loadSales();
+          if (data.sale && data.sale.items) {
+            renderSaleItems(data.sale.items);
+          } else {
+            document.getElementById("saleItemsBody").innerHTML = "";
+          }
+          return;
+        }
+        if (status === 400) {
+          showMessage("validation Error", "error");
+        } else if (status === 405) {
+          showMessage("Method Not Allowed", "error");
+        } else if (status === 409) {
+          showMessage("InsufficientStock", "error");
+        } else if (status === 500) {
+          showMessage("Server Error", "error");
+        } else {
+          showMessage("Unknown Error", "error");
+        }
+        renderErrorDetails(data);
+      }
+      function loadStock() {
+        fetch("https://expense-category-generatory.konic.workers.dev/stock")
+          .then(function (response) {
+            let status = response.status;
+            response.json().then(function (data) {
+              if (status >= 200 && status < 300) {
+                stockList = data.stock || [];
+                renderStock();
+              } else {
+                renderErrorDetails(data);
+              }
+            });
+          })
+          .catch(function (error) {
+            showMessage(error.message, "error");
+          });
+      }
+      function renderStock() {
+        let body = document.getElementById("stockBody");
+        body.innerHTML = "";
+        stockList.forEach(function (item) {
+          body.innerHTML += `
+          <tr>
+            <td>${item.sku}</td>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>${item.price}</td>
+          </tr>
+          `;
+        });
+      }
+      function loadSales() {
+        let limit = Number(document.getElementById("limit").value);
+        if (limit < 1 || limit > 100) {
+          showMessage("Limit must be between the 1 and 100", "error");
+          return;
+        }
+        clearErrorDetails();
+        showMessage("Loading Sales...", "success");
+        fetch(
+          "https://expense-category-generatory.konic.workers.dev/sales?limit=" +
+            limit,
+        )
+          .then(function (response) {
+            let status = response.status;
+            response.json().then(function (data) {
+              if (status >= 200 && status < 300) {
+                clearErrorDetails();
+                salesList = data.sales || [];
+                renderSales();
+                showMessage("Sales Loaded Successfully", "success");
+              } else {
+                renderErrorDetails(data);
+              }
+            });
+          })
+          .catch(function (error) {
+            showMessage(error.message, "error");
+          });
+      }
+      function renderSales() {
+        let body = document.getElementById("salesBody");
+        body.innerHTML = "";
+        salesList.forEach(function (sale) {
+          body.innerHTML += `
+          <tr>
+              <td>
+              ${sale.id}
+              </td>
+              <td>
+              ${sale.customerName}
+              </td>
+              <td>
+              ${sale.notes || "-"}
+              </td>
+              <td>
+              ${sale.totalQuantity}
+              </td>
+              <td>
+              ${sale.totalAmount}
+              </td>
+              <td>
+              ${sale.createdAt}
+              </td>
+              <td>
+              <button
+              onclick="showSaleItems(${sale.id})"
+              >
+              View
+              </button>
+              </td>
+              </tr>
+              `;
+        });
+      }
+      function showSaleItems(id) {
+        let sale = salesList.find(function (item) {
+          return item.id === id;
+        });
+        if (sale && sale.items) {
+          renderSaleItems(sale.items);
+        }
+      }
+      function renderSaleItems(items) {
+        let body = document.getElementById("saleItemsBody");
+        body.innerHTML = "";
+        items.forEach(function (item) {
+          body.innerHTML += `
+          <tr>
+              <td>
+              ${item.sku}
+              </td>
+              <td>
+              ${item.nameSnapshot || "-"}
+              </td>
+              <td>
+              ${item.quantity}
+              </td>
+              <td>${item.unitPrice ?? "-"}</td>
+              <td>
+              ${item.lineTotal}
+              </td>
+              </tr>
+              `;
+        });
+      }
+      function renderErrorDetails(data) {
+        let container = document.getElementById("errorDetails");
+        container.innerHTML = "";
+        if (!data || !data.error) {
+          return;
+        }
+        let html = `
+        <div class="error-box">
+          <h3>API Error</h3>
+          <p><strong>Code:</strong>${data.error.code}</p>
+          <p><strong>Message:</strong>${data.error.message}</P>
+          `;
+        if (data.error.details && data.error.details.length > 0) {
+          html += `
+            <ul>
+              `;
+          data.error.details.forEach(function (detail) {
+            html += `
+                <li>
+                  <strong>${detail.path}</strong>:${detail.message}
+                </li>
+                `;
+          });
+          html += `
+              </ul>
+              `;
+        }
+        html += `
+          </div>
+          `;
+        container.innerHTML = html;
+      }
+      function clearErrorDetails() {
+        document.getElementById("errorDetails").innerHTML = "";
+      }
+      loadStock();
+      loadSales();
+    </script>
+  </body>
+</html>
