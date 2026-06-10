@@ -2,8 +2,6 @@
 
 A web-based Inventory and Sales Management System built using HTML, CSS, and JavaScript. The application integrates with REST APIs to manage stock inventory, create sales transactions, track sales history, and display inventory data in real-time.
 
----
-
 ## Key Highlights
 
 - Inventory Management System
@@ -13,8 +11,6 @@ A web-based Inventory and Sales Management System built using HTML, CSS, and Jav
 - Form Validation and Error Handling
 - Real-Time Stock Monitoring
 
----
-
 ## Repository
 
 GitHub Repository:
@@ -22,8 +18,6 @@ GitHub Repository:
 ```text
 https://github.com/Teja2037/inventory-sales-web-app
 ```
-
----
 
 ## Features
 
@@ -59,8 +53,6 @@ https://github.com/Teja2037/inventory-sales-web-app
 - Server error handling
 - User-friendly error messages
 
----
-
 ## Technologies Used
 
 - HTML5
@@ -68,8 +60,6 @@ https://github.com/Teja2037/inventory-sales-web-app
 - JavaScript (ES6)
 - Fetch API
 - REST APIs
-
----
 
 ## Project Structure
 
@@ -89,8 +79,6 @@ inventory-sales-web-app/
     └── sale-item-details.png
 ```
 
----
-
 ## How to Run
 
 1. Clone the repository
@@ -104,8 +92,6 @@ git clone https://github.com/Teja2037/inventory-sales-web-app.git
 3. Ensure the backend API is running.
 
 4. Start managing inventory and sales.
-
----
 
 ## Screenshots
 
@@ -133,8 +119,6 @@ git clone https://github.com/Teja2037/inventory-sales-web-app.git
 
 ![Sale Item Details](images/sale-item-details.png)
 
----
-
 ## Learning Outcomes
 
 This project demonstrates:
@@ -147,8 +131,6 @@ This project demonstrates:
 - Inventory Management Concepts
 - Sales Transaction Processing
 
----
-
 ## Future Improvements
 
 - Search and Filter Products
@@ -159,8 +141,6 @@ This project demonstrates:
 - Export Reports (PDF/Excel)
 - Mobile Responsive Design
 - Dark Mode Support
-
----
 
 ## Author
 
